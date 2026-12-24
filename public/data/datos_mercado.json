@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-23T20:00:00.000Z",
+  "source": "Datos de respaldo inicial (actualizable con scripts/actualizar_datos.py y GitHub Actions)",
+  "indicators": {
+    "mep": { "buy": 1655.9, "value": 1663.1, "unit": "ARS" },
+    "ccl": { "buy": 1748.8, "value": 1751.3, "unit": "ARS" },
+    "riesgoPais": { "value": 792, "unit": "pts" }
+  },
+  "assets": [
+    { "category": "usa", "ticker": "AAPL", "price": 232.4, "dailyChangePct": 0.84, "ytdPct": 18.2, "per": 31.4, "marketCap": "$3.52T" },
+    { "category": "usa", "ticker": "MSFT", "price": 446.8, "dailyChangePct": 0.52, "ytdPct": 19.7, "per": 34.1, "marketCap": "$3.32T" },
+    { "category": "usa", "ticker": "NVDA", "price": 138.2, "dailyChangePct": 2.15, "ytdPct": 41.6, "per": 48.2, "marketCap": "$3.39T" },
+    { "category": "usa", "ticker": "MELI", "price": 2048.5, "dailyChangePct": -0.64, "ytdPct": 26.3, "per": 58.6, "marketCap": "$104B" },
+    { "category": "usa", "ticker": "KO", "price": 64.9, "dailyChangePct": 0.18, "ytdPct": 9.8, "per": 25.1, "marketCap": "$279B" },
+    { "category": "etfs", "ticker": "SPY", "price": 598.4, "dailyChangePct": 0.42, "ytdPct": 21.5, "per": 24.8, "marketCap": "$615B" },
+    { "category": "etfs", "ticker": "QQQ", "price": 518.7, "dailyChangePct": 0.78, "ytdPct": 24.9, "per": 31.2, "marketCap": "$312B" },
+    { "category": "etfs", "ticker": "VOO", "price": 549.2, "dailyChangePct": 0.41, "ytdPct": 21.6, "per": 24.8, "marketCap": "$580B" }
+  ]
+}

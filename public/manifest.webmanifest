@@ -1,0 +1,31 @@
+{
+  "name": "Estudio Financiero — Terminal Educativa",
+  "short_name": "Estudio Fin.",
+  "description": "Aplicación educativa en español para analizar y seguir activos financieros sin recomendaciones de compra ni venta.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1119",
+  "theme_color": "#0e131c",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

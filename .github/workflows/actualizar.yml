@@ -1,0 +1,40 @@
+name: Actualizar datos de mercado
+
+on:
+  schedule:
+    # Ejecuta cada 30 min de lunes a viernes en horario bursátil (13:00 a 22:00 UTC ≈ 10:00 a 19:00 ART)
+    - cron: '*/30 13-22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r scripts/requirements.txt
+
+      - name: Ejecutar script de actualización
+        run: python scripts/actualizar_datos.py
+
+      - name: Guardar cambios en datos_mercado.json si hubo novedades
+        run: |
+          if git diff --quiet public/data/datos_mercado.json; then
+            echo "Sin cambios para guardar."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add public/data/datos_mercado.json
+            git commit -m "chore: actualizar datos_mercado.json"
+            git push
+          fi
