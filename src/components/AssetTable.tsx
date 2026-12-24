@@ -174,6 +174,18 @@ export function AssetTable({
         </div>
       </div>
 
+      <div
+        style={{
+          padding: '8px 20px',
+          fontSize: 12,
+          color: 'var(--text-secondary)',
+          borderBottom: '1px solid var(--border-subtle)',
+          background: 'var(--bg-surface)',
+        }}
+      >
+        Tocá cualquier activo para abrir su gráfico, guía y análisis con IA.
+      </div>
+
       <div className="table-wrap">
         {visible.length === 0 ? (
           <div className="empty-state">
