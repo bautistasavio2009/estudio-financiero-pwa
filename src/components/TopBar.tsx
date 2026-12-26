@@ -82,7 +82,7 @@ export function TopBar({
               {sourceLabel}
             </span>
             <span className="sync-time">
-              Act: {formatTimestamp(updatedAt)}
+              Datos de ref. · {formatTimestamp(updatedAt)}
               {autoRefreshSeconds > 0 && !isPaused ? ` · ${countdown}s` : ''}
             </span>
           </div>

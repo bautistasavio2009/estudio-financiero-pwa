@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
   CartesianGrid,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -10,11 +11,15 @@ import {
 } from 'recharts';
 import {
   AlertTriangle,
+  BarChart3,
   BookOpen,
+  Building2,
+  Clock,
   Edit3,
   ExternalLink,
   PieChart,
   Save,
+  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -43,6 +48,52 @@ interface AssetDetailModalProps {
   onClearOverride: (asset: Asset) => void;
   onUpdateCedearRatio: (ticker: string, ratio: number) => void;
   onClose: () => void;
+}
+
+function computePriceContext(history: HistoryPoint[], currentPrice: number) {
+  if (!history || history.length < 5) return null;
+  const recentWindow = history.slice(-30);
+  const fullCloses = history.map((h) => h.close);
+  const recentCloses = recentWindow.map((h) => h.close);
+
+  const supportNear = Math.min(...recentCloses);
+  const resistanceNear = Math.max(...recentCloses);
+  const periodLow = Math.min(...fullCloses);
+  const periodHigh = Math.max(...fullCloses);
+
+  const sma20Slice = fullCloses.slice(-20);
+  const sma20 = sma20Slice.reduce((a, b) => a + b, 0) / sma20Slice.length;
+
+  const sma50 =
+    fullCloses.length >= 50
+      ? fullCloses.slice(-50).reduce((a, b) => a + b, 0) / 50
+      : null;
+
+  const rangeSpan = Math.max(resistanceNear - supportNear, 0.0001);
+  const rangePct = Math.min(100, Math.max(0, ((currentPrice - supportNear) / rangeSpan) * 100));
+
+  let trendLabel = 'Rango lateral reciente';
+  if (sma50 !== null) {
+    if (currentPrice > sma20 && sma20 > sma50) trendLabel = 'Por encima de medias (sesgo alcista reciente)';
+    else if (currentPrice < sma20 && sma20 < sma50) trendLabel = 'Por debajo de medias (sesgo bajista reciente)';
+    else trendLabel = 'Cruce / transición entre medias móviles';
+  } else if (currentPrice > sma20 * 1.02) {
+    trendLabel = 'Por encima del promedio de 20 ruedas';
+  } else if (currentPrice < sma20 * 0.98) {
+    trendLabel = 'Por debajo del promedio de 20 ruedas';
+  }
+
+  return {
+    supportNear,
+    resistanceNear,
+    periodLow,
+    periodHigh,
+    sma20,
+    sma50,
+    rangePct,
+    trendLabel,
+    windowLabel: `${recentWindow.length} ruedas`,
+  };
 }
 
 export function AssetDetailModal({
@@ -102,7 +153,7 @@ export function AssetDetailModal({
     const loadHistory = async () => {
       if (asset.category !== 'cedears' && asset.category !== 'bonos') {
         setHistory(asset.history ?? []);
-        setHistorySource(asset.history?.length ? 'Serie de ejemplo' : 'Sin histórico');
+        setHistorySource(asset.history?.length ? 'Serie histórica de ejemplo' : 'Sin histórico');
         return;
       }
       setHistoryLoading(true);
@@ -111,12 +162,12 @@ export function AssetDetailModal({
         const rows = await fetchData912History(type, asset.ticker);
         if (active && rows.length > 0) {
           setHistory(rows);
-          setHistorySource('Data912 histórico (API gratuita)');
+          setHistorySource('Data912 histórico (datos de referencia con demora)');
         }
       } catch {
         if (active && asset.history?.length) {
           setHistory(asset.history);
-          setHistorySource('Serie de ejemplo (fallback)');
+          setHistorySource('Serie de ejemplo (respaldo local)');
         }
       } finally {
         if (active) setHistoryLoading(false);
@@ -140,6 +191,11 @@ export function AssetDetailModal({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [onClose]);
+
+  const priceContext = useMemo(
+    () => computePriceContext(history, asset.price),
+    [history, asset.price]
+  );
 
   const handleLoadFmp = async () => {
     setFmpLoading(true);
@@ -225,7 +281,7 @@ export function AssetDetailModal({
       <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <h2 id="detail-modal-title" className="panel-title mono" style={{ fontSize: 22 }}>
                 {asset.ticker}
               </h2>
@@ -235,8 +291,13 @@ export function AssetDetailModal({
                 <span className="badge badge-fmp">Ratio {asset.cedearRatio}:1</span>
               )}
             </div>
-            <p className="panel-subtitle" style={{ marginTop: 4 }}>
-              {asset.name} · Actualizado: {formatTimestamp(asset.updatedAt)}
+            <p className="panel-subtitle" style={{ marginTop: 5, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span>{asset.name}</span>
+              <span>·</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--amber)' }}>
+                <Clock size={12} />
+                Datos de referencia (posible demora) · Act: {formatTimestamp(asset.updatedAt)}
+              </span>
             </p>
           </div>
 
@@ -262,47 +323,6 @@ export function AssetDetailModal({
         </div>
 
         <div className="modal-body">
-          {/* Price Summary Strip */}
-          <div className="fundamentals-grid">
-            <div className="stat-card">
-              <div className="stat-label">Precio de referencia</div>
-              <div className="stat-val" style={{ fontSize: 20 }}>
-                {formatCurrency(asset.price, asset.currency)}
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Variación diaria</div>
-              <div
-                className={`stat-val ${
-                  asset.dailyChangePct > 0
-                    ? 'delta-pos'
-                    : asset.dailyChangePct < 0
-                    ? 'delta-neg'
-                    : ''
-                }`}
-                style={{ fontSize: 20 }}
-              >
-                {formatPct(asset.dailyChangePct)}
-              </div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">YTD %</div>
-              <div className="stat-val">{formatPct(asset.ytdPct)}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Volumen</div>
-              <div className="stat-val">{formatVolume(asset.volume)}</div>
-            </div>
-            {asset.bid != null && asset.ask != null && (
-              <div className="stat-card">
-                <div className="stat-label">Puntas (Compra / Venta)</div>
-                <div className="stat-val" style={{ fontSize: 12.5 }}>
-                  {formatCurrency(asset.bid, asset.currency)} / {formatCurrency(asset.ask, asset.currency)}
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* Inline Manual Edit Form */}
           {editingValues && (
             <div className="ai-box" style={{ borderColor: 'var(--border-strong)' }}>
@@ -357,21 +377,68 @@ export function AssetDetailModal({
             </div>
           )}
 
-          {/* Historical Chart */}
-          <section>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-              <h3 className="section-title" style={{ margin: 0 }}>
-                Evolución de precio
-              </h3>
-              <span className="badge badge-json">
+          {/* ==================== BLOQUE 1: PRECIO Y COMPORTAMIENTO ==================== */}
+          <section className="detail-block" aria-label="Bloque de precio y comportamiento">
+            <div className="detail-block-head">
+              <div>
+                <h3 className="section-title" style={{ margin: 0 }}>
+                  <BarChart3 size={15} style={{ color: 'var(--accent)' }} />
+                  Bloque A · Precio y comportamiento reciente (mercado)
+                </h3>
+                <p className="panel-subtitle" style={{ marginTop: 2 }}>
+                  Cómo se está moviendo la cotización de referencia, volumen y rangos recientes. No predice movimientos futuros.
+                </p>
+              </div>
+              <span className="badge badge-sample">
                 {historyLoading ? 'Cargando histórico...' : historySource}
               </span>
             </div>
+
+            <div className="fundamentals-grid">
+              <div className="stat-card">
+                <div className="stat-label">Cotización ref.</div>
+                <div className="stat-val" style={{ fontSize: 19 }}>
+                  {formatCurrency(asset.price, asset.currency)}
+                </div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Variación diaria</div>
+                <div
+                  className={`stat-val ${
+                    asset.dailyChangePct > 0
+                      ? 'delta-pos'
+                      : asset.dailyChangePct < 0
+                      ? 'delta-neg'
+                      : ''
+                  }`}
+                  style={{ fontSize: 19 }}
+                >
+                  {formatPct(asset.dailyChangePct)}
+                </div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">YTD %</div>
+                <div className="stat-val">{formatPct(asset.ytdPct)}</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-label">Volumen</div>
+                <div className="stat-val">{formatVolume(asset.volume)}</div>
+              </div>
+              {asset.bid != null && asset.ask != null && (
+                <div className="stat-card">
+                  <div className="stat-label">Puntas (Compra / Venta)</div>
+                  <div className="stat-val" style={{ fontSize: 12 }}>
+                    {formatCurrency(asset.bid, asset.currency)} / {formatCurrency(asset.ask, asset.currency)}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div
               style={{
                 width: '100%',
-                height: 240,
-                background: 'var(--bg-input)',
+                height: 230,
+                background: 'var(--bg-base)',
                 border: '1px solid var(--border-subtle)',
                 borderRadius: 'var(--radius-md)',
                 padding: '12px 10px 4px 0',
@@ -397,7 +464,7 @@ export function AssetDetailModal({
                       stroke="#64748b"
                       tick={{ fontSize: 11 }}
                       domain={['auto', 'auto']}
-                      width={64}
+                      width={68}
                     />
                     <Tooltip
                       contentStyle={{
@@ -408,9 +475,23 @@ export function AssetDetailModal({
                       }}
                       formatter={(val) => [
                         formatCurrency(Number(val ?? 0), asset.currency),
-                        'Cierre',
+                        'Cierre ref.',
                       ]}
                     />
+                    {priceContext && (
+                      <>
+                        <ReferenceLine
+                          y={priceContext.supportNear}
+                          stroke="rgba(54,179,126,0.55)"
+                          strokeDasharray="4 4"
+                        />
+                        <ReferenceLine
+                          y={priceContext.resistanceNear}
+                          stroke="rgba(229,92,101,0.55)"
+                          strokeDasharray="4 4"
+                        />
+                      </>
+                    )}
                     <Area
                       type="monotone"
                       dataKey="close"
@@ -421,154 +502,242 @@ export function AssetDetailModal({
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="empty-state" style={{ paddingTop: 70 }}>
+                <div className="empty-state" style={{ paddingTop: 65 }}>
                   Sin serie histórica disponible aquí. Usá los accesos rápidos a TradingView o Google Finance abajo.
                 </div>
               )}
             </div>
+
+            {priceContext && (
+              <div className="price-context-box">
+                <div className="fundamentals-grid">
+                  <div className="stat-card">
+                    <div className="stat-label">Soporte ref. ({priceContext.windowLabel})</div>
+                    <div className="stat-val delta-pos">
+                      {formatCurrency(priceContext.supportNear, asset.currency)}
+                    </div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Resistencia ref. ({priceContext.windowLabel})</div>
+                    <div className="stat-val delta-neg">
+                      {formatCurrency(priceContext.resistanceNear, asset.currency)}
+                    </div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Promedio 20 ruedas (SMA 20)</div>
+                    <div className="stat-val">
+                      {formatCurrency(priceContext.sma20, asset.currency)}
+                    </div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Promedio 50 ruedas (SMA 50)</div>
+                    <div className="stat-val">
+                      {priceContext.sma50
+                        ? formatCurrency(priceContext.sma50, asset.currency)
+                        : '—'}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ marginTop: 10 }}>
+                  <div className="composition-label-row" style={{ marginBottom: 5, fontSize: 12 }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      Contexto reciente: <strong style={{ color: 'var(--text-primary)' }}>{priceContext.trendLabel}</strong>
+                    </span>
+                    <span className="mono" style={{ color: 'var(--text-muted)' }}>
+                      Posición en rango: {priceContext.rangePct.toFixed(0)}%
+                    </span>
+                  </div>
+                  <div className="composition-bar-bg">
+                    <div
+                      className="composition-bar-fill"
+                      style={{ width: `${priceContext.rangePct}%` }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                    <span>Mín. período: {formatCurrency(priceContext.periodLow, asset.currency)}</span>
+                    <span>Máx. período: {formatCurrency(priceContext.periodHigh, asset.currency)}</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
-          {/* Fundamentals + Composition */}
-          <div className="detail-grid-2">
-            <section>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 8 }}>
+          {/* ==================== BLOQUE 2: FUNDAMENTOS ==================== */}
+          <section className="detail-block" aria-label="Bloque de fundamentos">
+            <div className="detail-block-head">
+              <div>
                 <h3 className="section-title" style={{ margin: 0 }}>
-                  Métricas fundamentales
+                  <Building2 size={15} style={{ color: 'var(--positive)' }} />
+                  Bloque B · Fundamentos y calidad del negocio
                 </h3>
-                {settings.fmpApiKey && asset.category !== 'bonos' && (
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={handleLoadFmp}
-                    disabled={fmpLoading}
-                  >
-                    {fmpLoading ? 'Consultando...' : 'Actualizar con FMP'}
-                  </button>
-                )}
+                <p className="panel-subtitle" style={{ marginTop: 2 }}>
+                  Valuación, crecimiento, salud financiera y ventaja competitiva (independiente del movimiento diario del precio).
+                </p>
               </div>
-              {fmpError && (
-                <p style={{ color: 'var(--negative)', fontSize: 12, marginTop: 0 }}>{fmpError}</p>
+              {settings.fmpApiKey && asset.category !== 'bonos' && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={handleLoadFmp}
+                  disabled={fmpLoading}
+                >
+                  {fmpLoading ? 'Consultando...' : 'Actualizar con FMP'}
+                </button>
               )}
+            </div>
 
-              <div className="fundamentals-grid">
-                <div className="stat-card">
-                  <div className="stat-label">Ingresos</div>
-                  <div className="stat-val">{mergedFundamentals.revenue || '—'}</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-label">Ganancias</div>
-                  <div className="stat-val">{mergedFundamentals.netIncome || '—'}</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-label">Margen neto</div>
-                  <div className="stat-val">{mergedFundamentals.netMargin || '—'}</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-label">Deuda / Pat.</div>
-                  <div className="stat-val">{mergedFundamentals.debtToEquity || '—'}</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-label">Flujo de caja libre</div>
-                  <div className="stat-val">{mergedFundamentals.freeCashFlow || '—'}</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-label">Ratio PER</div>
-                  <div className="stat-val">
-                    {mergedFundamentals.per != null
-                      ? mergedFundamentals.per.toFixed(1)
-                      : asset.per != null
-                      ? asset.per.toFixed(1)
-                      : '—'}
-                  </div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-label">ROE</div>
-                  <div className="stat-val">{mergedFundamentals.roe || '—'}</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-label">Precio objetivo ref.</div>
-                  <div className="stat-val">
-                    {mergedFundamentals.targetPriceRef
-                      ? formatCurrency(mergedFundamentals.targetPriceRef, 'USD')
-                      : '—'}
-                  </div>
-                </div>
-                {mergedFundamentals.expenseRatio && (
+            {fmpError && (
+              <p style={{ color: 'var(--negative)', fontSize: 12, margin: 0 }}>{fmpError}</p>
+            )}
+
+            <div className="detail-grid-2">
+              <div>
+                <div className="fundamentals-grid">
                   <div className="stat-card">
-                    <div className="stat-label">Gasto anual (ETF)</div>
-                    <div className="stat-val">{mergedFundamentals.expenseRatio}</div>
+                    <div className="stat-label">Ratio PER</div>
+                    <div className="stat-val">
+                      {mergedFundamentals.per != null
+                        ? mergedFundamentals.per.toFixed(1)
+                        : asset.per != null
+                        ? asset.per.toFixed(1)
+                        : '—'}
+                    </div>
                   </div>
-                )}
-                {mergedFundamentals.maturity && (
                   <div className="stat-card">
-                    <div className="stat-label">Vencimiento</div>
-                    <div className="stat-val">{mergedFundamentals.maturity}</div>
+                    <div className="stat-label">BPA (EPS)</div>
+                    <div className="stat-val">{mergedFundamentals.eps || '—'}</div>
                   </div>
-                )}
-                {mergedFundamentals.law && (
                   <div className="stat-card">
-                    <div className="stat-label">Legislación</div>
-                    <div className="stat-val">{mergedFundamentals.law}</div>
+                    <div className="stat-label">Crecimiento ingresos</div>
+                    <div className="stat-val">{mergedFundamentals.revenueGrowth || '—'}</div>
                   </div>
-                )}
+                  <div className="stat-card">
+                    <div className="stat-label">Ingresos</div>
+                    <div className="stat-val">{mergedFundamentals.revenue || '—'}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Ganancias</div>
+                    <div className="stat-val">{mergedFundamentals.netIncome || '—'}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Margen neto</div>
+                    <div className="stat-val">{mergedFundamentals.netMargin || '—'}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Deuda / Patrimonio</div>
+                    <div className="stat-val">{mergedFundamentals.debtToEquity || '—'}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Flujo de caja libre</div>
+                    <div className="stat-val">{mergedFundamentals.freeCashFlow || '—'}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">ROE</div>
+                    <div className="stat-val">{mergedFundamentals.roe || '—'}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Precio objetivo ref.</div>
+                    <div className="stat-val">
+                      {mergedFundamentals.targetPriceRef
+                        ? formatCurrency(mergedFundamentals.targetPriceRef, 'USD')
+                        : '—'}
+                    </div>
+                  </div>
+                  {mergedFundamentals.expenseRatio && (
+                    <div className="stat-card">
+                      <div className="stat-label">Gasto anual (ETF)</div>
+                      <div className="stat-val">{mergedFundamentals.expenseRatio}</div>
+                    </div>
+                  )}
+                  {mergedFundamentals.dividendYield && (
+                    <div className="stat-card">
+                      <div className="stat-label">Dividendo ref.</div>
+                      <div className="stat-val">{mergedFundamentals.dividendYield}</div>
+                    </div>
+                  )}
+                  {mergedFundamentals.maturity && (
+                    <div className="stat-card">
+                      <div className="stat-label">Vencimiento</div>
+                      <div className="stat-val">{mergedFundamentals.maturity}</div>
+                    </div>
+                  )}
+                  {mergedFundamentals.law && (
+                    <div className="stat-card">
+                      <div className="stat-label">Legislación</div>
+                      <div className="stat-val">{mergedFundamentals.law}</div>
+                    </div>
+                  )}
+                </div>
+                <p style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 8, marginBottom: 0 }}>
+                  Valores orientativos de referencia. Si algún campo figura como «—», consultalo en Yahoo! Finance o usando el botón FMP (si configuraste tu clave gratuita).
+                </p>
               </div>
-              <p style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 8, marginBottom: 0 }}>
-                Si algún campo figura como &quot;—&quot;, podés verificarlo en Yahoo! Finance o cargar tu API Key gratuita de Financial Modeling Prep en Configuración.
-              </p>
-            </section>
 
-            <section>
-              <h3 className="section-title">
-                <PieChart size={14} /> Composición y notas estructurales
-              </h3>
-              {asset.composition && asset.composition.length > 0 ? (
-                <div className="composition-list">
-                  {asset.composition.map((item) => (
-                    <div key={item.label} className="composition-row">
-                      <div className="composition-label-row">
-                        <span>{item.label}</span>
-                        <span className="mono" style={{ color: 'var(--text-secondary)' }}>
-                          {item.weight}%
-                        </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div className="moat-card">
+                  <div className="section-title" style={{ marginBottom: 6 }}>
+                    <ShieldCheck size={14} style={{ color: 'var(--positive)' }} /> Ventaja competitiva / Foso (Moat)
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12.8, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    {mergedFundamentals.competitiveAdvantage ||
+                      'Sin nota precargada para este ticker. Al estudiarlo, preguntate: ¿qué hace difícil que otros competidores le saquen clientes o márgenes? Anotalo en tus notas de estudio.'}
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="section-title">
+                    <PieChart size={14} /> Composición y notas estructurales
+                  </h4>
+                  {asset.composition && asset.composition.length > 0 ? (
+                    <div className="composition-list">
+                      {asset.composition.map((item) => (
+                        <div key={item.label} className="composition-row">
+                          <div className="composition-label-row">
+                            <span>{item.label}</span>
+                            <span className="mono" style={{ color: 'var(--text-secondary)' }}>
+                              {item.weight}%
+                            </span>
+                          </div>
+                          <div className="composition-bar-bg">
+                            <div
+                              className="composition-bar-fill"
+                              style={{ width: `${Math.min(100, item.weight)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 0 }}>
+                      Sin desglose sectorial precargado para este instrumento. Podés consultarlo en Yahoo! Finance o BYMAEDUCA.
+                    </p>
+                  )}
+
+                  {asset.topHoldings && asset.topHoldings.length > 0 && (
+                    <div style={{ marginTop: 12 }}>
+                      <div className="field-label" style={{ marginBottom: 6 }}>
+                        Principales tenencias (referencial)
                       </div>
-                      <div className="composition-bar-bg">
-                        <div
-                          className="composition-bar-fill"
-                          style={{ width: `${Math.min(100, item.weight)}%` }}
-                        />
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {asset.topHoldings.map((h) => (
+                          <span key={h.label} className="badge badge-json mono">
+                            {h.label} · {h.weight}%
+                          </span>
+                        ))}
                       </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 0 }}>
-                  Sin desglose sectorial precargado para este instrumento. Podés consultarlo en los enlaces de referencia (Yahoo! Finance, BYMAEDUCA o la administradora del ETF).
-                </p>
-              )}
+                  )}
 
-              {asset.topHoldings && asset.topHoldings.length > 0 && (
-                <div style={{ marginTop: 14 }}>
-                  <div className="field-label" style={{ marginBottom: 6 }}>
-                    Principales tenencias (referencial)
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {asset.topHoldings.map((h) => (
-                      <span key={h.label} className="badge badge-json mono">
-                        {h.label} · {h.weight}%
-                      </span>
-                    ))}
-                  </div>
+                  {asset.studyGuide?.cedearNote && (
+                    <div className="warning-banner" style={{ marginTop: 12, marginBottom: 0 }}>
+                      <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                      <span>{asset.studyGuide.cedearNote}</span>
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {asset.studyGuide?.cedearNote && (
-                <div className="warning-banner" style={{ marginTop: 14, marginBottom: 0 }}>
-                  <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-                  <span>{asset.studyGuide.cedearNote}</span>
-                </div>
-              )}
-            </section>
-          </div>
+              </div>
+            </div>
+          </section>
 
           {/* 3-Step Study Guide */}
           <section>

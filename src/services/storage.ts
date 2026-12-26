@@ -3,8 +3,10 @@ import { DEFAULT_EXTERNAL_LINKS } from '../data/externalLinks';
 import type {
   AppSettings,
   JournalEntry,
+  MacroCalendarEvent,
   MacroNoteSection,
   ScenarioSimulation,
+  SimulatedPosition,
 } from '../types/market';
 
 const KEYS = {
@@ -12,7 +14,9 @@ const KEYS = {
   assetNotes: 'ef_asset_notes_v1',
   journal: 'ef_journal_v1',
   macro: 'ef_macro_notes_v1',
+  calendar: 'ef_calendar_v1',
   scenarios: 'ef_scenarios_v1',
+  portfolio: 'ef_portfolio_v1',
   watchlist: 'ef_watchlist_v1',
 };
 
@@ -68,13 +72,89 @@ export const DEFAULT_JOURNAL: JournalEntry[] = [
       'Antes de entusiasmarme con un gráfico, responder tres preguntas: (1) ¿Cómo gana dinero la empresa o qué índice sigue el ETF?, (2) ¿Qué pasó con sus números y el contexto macro?, (3) ¿Qué riesgos podrían invalidar mi hipótesis?',
   },
   {
-    id: 'nota-inicial-2',
+    id: 'tesis-inicial-2',
     date: '2026-12-23',
-    title: 'Observación sobre CEDEARs',
+    title: 'Tesis de estudio: SPY como referencia',
     ticker: 'SPY',
-    type: 'nota_estudio',
+    type: 'tesis',
+    whyWatchlist: 'Lo puse en seguimiento (★) para comparar si cualquier acción individual realmente rinde mejor que el índice S&P 500.',
+    indicatorsChecked: 'Composición sectorial, gasto anual (0.09%), tasa Fed y Dólar CCL.',
+    lessonsLearned: 'Revisar siempre el gráfico del activo subyacente en USD y el dólar CCL por separado. Un CEDEAR puede subir en pesos aunque baje en dólares.',
     content:
-      'Revisar siempre el gráfico del activo subyacente en USD y el dólar CCL por separado. Un CEDEAR puede subir en pesos aunque baje en dólares.',
+      'Tesis puramente educativa para usar SPY como benchmark de mercado.',
+  },
+];
+
+export const DEFAULT_CALENDAR_EVENTS: MacroCalendarEvent[] = [
+  {
+    id: 'cal-ej-1',
+    date: '2027-01-09',
+    title: 'Pago de cupón / amortización referencial (AL30 / GD30)',
+    category: 'bono',
+    ticker: 'AL30',
+    notes: 'Recordatorio de ejemplo: revisar cronograma oficial y cómo reacciona el Riesgo País.',
+    isExample: true,
+  },
+  {
+    id: 'cal-ej-2',
+    date: '2027-01-14',
+    title: 'Publicación IPC mensual Argentina (referencial)',
+    category: 'inflacion',
+    notes: 'Recordatorio de ejemplo: comparar el dato real contra las expectativas del mercado.',
+    isExample: true,
+  },
+  {
+    id: 'cal-ej-3',
+    date: '2027-01-27',
+    title: 'Reunión de tasas de la Fed (FOMC — referencial)',
+    category: 'tasas',
+    notes: 'Recordatorio de ejemplo: verificar impacto en tasas del Tesoro de EE. UU. y acciones growth.',
+    isExample: true,
+  },
+  {
+    id: 'cal-ej-4',
+    date: '2027-01-29',
+    title: 'Temporada de balances EE. UU. (ej. AAPL / MSFT)',
+    category: 'balance',
+    ticker: 'AAPL',
+    notes: 'Recordatorio de ejemplo: confirmar fecha exacta en Yahoo! Finance o relaciones con inversores.',
+    isExample: true,
+  },
+];
+
+export const DEFAULT_PORTFOLIO: SimulatedPosition[] = [
+  {
+    id: 'pos-ej-1',
+    category: 'cedears',
+    ticker: 'SPY',
+    name: 'CEDEAR SPDR S&P 500 ETF',
+    quantity: 5,
+    entryPrice: 17000,
+    currency: 'ARS',
+    date: '2026-12-01',
+    notes: 'Posición ficticia de ejemplo para probar diversificación.',
+  },
+  {
+    id: 'pos-ej-2',
+    category: 'cedears',
+    ticker: 'AAPL',
+    name: 'CEDEAR Apple Inc.',
+    quantity: 3,
+    entryPrice: 28500,
+    currency: 'ARS',
+    date: '2026-12-05',
+    notes: 'Posición ficticia de ejemplo (sector Tecnología).',
+  },
+  {
+    id: 'pos-ej-3',
+    category: 'bonos',
+    ticker: 'AL30',
+    name: 'Bono Rep. Argentina USD 2030',
+    quantity: 1,
+    entryPrice: 86000,
+    currency: 'ARS',
+    date: '2026-12-10',
+    notes: 'Posición ficticia de ejemplo (renta fija soberana).',
   },
 ];
 
@@ -156,6 +236,22 @@ export function saveMacroNotes(sections: MacroNoteSection[]): void {
   safeWrite(KEYS.macro, sections);
 }
 
+export function loadCalendarEvents(): MacroCalendarEvent[] {
+  return safeRead<MacroCalendarEvent[]>(KEYS.calendar, DEFAULT_CALENDAR_EVENTS);
+}
+
+export function saveCalendarEvents(events: MacroCalendarEvent[]): void {
+  safeWrite(KEYS.calendar, events);
+}
+
+export function loadPortfolio(): SimulatedPosition[] {
+  return safeRead<SimulatedPosition[]>(KEYS.portfolio, DEFAULT_PORTFOLIO);
+}
+
+export function savePortfolio(positions: SimulatedPosition[]): void {
+  safeWrite(KEYS.portfolio, positions);
+}
+
 export function loadScenarios(): ScenarioSimulation[] {
   return safeRead<ScenarioSimulation[]>(KEYS.scenarios, DEFAULT_SCENARIOS);
 }
@@ -179,6 +275,8 @@ export interface BackupPayload {
   assetNotes: Record<string, string>;
   journal: JournalEntry[];
   macro: MacroNoteSection[];
+  calendar?: MacroCalendarEvent[];
+  portfolio?: SimulatedPosition[];
   scenarios: ScenarioSimulation[];
   watchlist: string[];
 }
@@ -190,12 +288,14 @@ export function exportBackupJson(): string {
   void _f;
   void _g;
   const payload: BackupPayload = {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     settings: safeSettings,
     assetNotes: loadAssetNotes(),
     journal: loadJournal(),
     macro: loadMacroNotes(),
+    calendar: loadCalendarEvents(),
+    portfolio: loadPortfolio(),
     scenarios: loadScenarios(),
     watchlist: loadWatchlist(),
   };
@@ -219,6 +319,8 @@ export function importBackupJson(rawJson: string): void {
   if (data.assetNotes) saveAssetNotes(data.assetNotes);
   if (Array.isArray(data.journal)) saveJournal(data.journal);
   if (Array.isArray(data.macro)) saveMacroNotes(data.macro);
+  if (Array.isArray(data.calendar)) saveCalendarEvents(data.calendar);
+  if (Array.isArray(data.portfolio)) savePortfolio(data.portfolio);
   if (Array.isArray(data.scenarios)) saveScenarios(data.scenarios);
   if (Array.isArray(data.watchlist)) saveWatchlist(data.watchlist);
 }

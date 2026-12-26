@@ -6,6 +6,7 @@ import { CategoryNav } from './components/CategoryNav';
 import { CedearCalculator } from './components/CedearCalculator';
 import { DisclaimerBanner } from './components/DisclaimerBanner';
 import { MacroAndJournal } from './components/MacroAndJournal';
+import { PortfolioSimulator } from './components/PortfolioSimulator';
 import { SettingsModal } from './components/SettingsModal';
 import { TopBar } from './components/TopBar';
 import { DEFAULT_CEDEAR_RATIOS } from './data/cedearRatios';
@@ -13,14 +14,18 @@ import { DEFAULT_ASSETS, DEFAULT_INDICATORS } from './data/defaultAssets';
 import { loadMarketSnapshot } from './services/dataProvider';
 import {
   loadAssetNotes,
+  loadCalendarEvents,
   loadJournal,
   loadMacroNotes,
+  loadPortfolio,
   loadScenarios,
   loadSettings,
   loadWatchlist,
   saveAssetNotes,
+  saveCalendarEvents,
   saveJournal,
   saveMacroNotes,
+  savePortfolio,
   saveScenarios,
   saveSettings,
   saveWatchlist,
@@ -30,10 +35,12 @@ import type {
   Asset,
   AssetCategory,
   JournalEntry,
+  MacroCalendarEvent,
   MacroNoteSection,
   ManualAssetOverride,
   MarketSnapshot,
   ScenarioSimulation,
+  SimulatedPosition,
 } from './types/market';
 
 export function App() {
@@ -57,6 +64,8 @@ export function App() {
   const [assetNotes, setAssetNotes] = useState<Record<string, string>>(() => loadAssetNotes());
   const [journal, setJournal] = useState<JournalEntry[]>(() => loadJournal());
   const [macroNotes, setMacroNotes] = useState<MacroNoteSection[]>(() => loadMacroNotes());
+  const [calendarEvents, setCalendarEvents] = useState<MacroCalendarEvent[]>(() => loadCalendarEvents());
+  const [portfolio, setPortfolio] = useState<SimulatedPosition[]>(() => loadPortfolio());
   const [scenarios, setScenarios] = useState<ScenarioSimulation[]>(() => loadScenarios());
   const [watchlist, setWatchlist] = useState<string[]>(() => loadWatchlist());
 
@@ -123,10 +132,12 @@ export function App() {
     cedears: byCategory.cedears.length,
     etfs: byCategory.etfs.length,
     bonos: byCategory.bonos.length,
+    cartera: portfolio.length,
     bitacora: journal.length,
   };
 
   const cclValue = snapshot.indicators.ccl?.value ?? 1750;
+  const mepValue = snapshot.indicators.mep?.value ?? 1660;
 
   const handleToggleWatchlist = (ticker: string) => {
     const next = watchlist.includes(ticker)
@@ -149,6 +160,8 @@ export function App() {
     setAssetNotes(loadAssetNotes());
     setJournal(loadJournal());
     setMacroNotes(loadMacroNotes());
+    setCalendarEvents(loadCalendarEvents());
+    setPortfolio(loadPortfolio());
     setScenarios(loadScenarios());
     setWatchlist(loadWatchlist());
     void refreshData(loaded);
@@ -218,6 +231,16 @@ export function App() {
     saveMacroNotes(notes);
   };
 
+  const handleSaveCalendar = (events: MacroCalendarEvent[]) => {
+    setCalendarEvents(events);
+    saveCalendarEvents(events);
+  };
+
+  const handleSavePortfolio = (positions: SimulatedPosition[]) => {
+    setPortfolio(positions);
+    savePortfolio(positions);
+  };
+
   const handleSaveScenarios = (list: ScenarioSimulation[]) => {
     setScenarios(list);
     saveScenarios(list);
@@ -266,17 +289,33 @@ export function App() {
               indicators={snapshot.indicators}
               inflationHistory={snapshot.inflationHistory}
               macroNotes={macroNotes}
+              calendarEvents={calendarEvents}
               journal={journal}
               scenarios={scenarios}
+              watchlist={watchlist}
               onSaveMacroNotes={handleSaveMacro}
+              onSaveCalendarEvents={handleSaveCalendar}
               onSaveJournal={handleSaveJournal}
               onSaveScenarios={handleSaveScenarios}
+            />
+          ) : activeCategory === 'cartera' ? (
+            <PortfolioSimulator
+              positions={portfolio}
+              assets={snapshot.assets}
+              watchlist={watchlist}
+              cclValue={cclValue}
+              mepValue={mepValue}
+              updatedAt={snapshot.updatedAt}
+              onSavePositions={handleSavePortfolio}
+              onSelectAsset={setSelectedAsset}
             />
           ) : (
             <>
               {activeCategory === 'cedears' && (
                 <CedearCalculator
                   cclValue={cclValue}
+                  mepValue={mepValue}
+                  updatedAt={snapshot.updatedAt}
                   cedears={byCategory.cedears}
                   usaAssets={[...byCategory.usa, ...byCategory.etfs]}
                   customRatios={settings.customCedearRatios}

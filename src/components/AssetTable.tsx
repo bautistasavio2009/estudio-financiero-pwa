@@ -5,7 +5,7 @@ import type { Asset, AssetCategory } from '../types/market';
 import { formatCurrency, formatPct } from '../utils/format';
 
 interface AssetTableProps {
-  category: Exclude<AssetCategory, 'bitacora'>;
+  category: Exclude<AssetCategory, 'bitacora' | 'cartera'>;
   assets: Asset[];
   usaLookup: Map<string, Asset>;
   cclValue: number;
@@ -18,7 +18,7 @@ interface AssetTableProps {
 type SortKey = 'ticker' | 'name' | 'price' | 'dailyChangePct' | 'ytdPct' | 'per' | 'volume';
 
 const CATEGORY_COPY: Record<
-  Exclude<AssetCategory, 'bitacora'>,
+  Exclude<AssetCategory, 'bitacora' | 'cartera'>,
   { title: string; subtitle: string }
 > = {
   usa: {
@@ -181,9 +181,17 @@ export function AssetTable({
           color: 'var(--text-secondary)',
           borderBottom: '1px solid var(--border-subtle)',
           background: 'var(--bg-surface)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 8,
         }}
       >
-        Tocá cualquier activo para abrir su gráfico, guía y análisis con IA.
+        <span>Tocá cualquier activo para abrir su gráfico, guía y análisis con IA.</span>
+        <span className="badge badge-sample">
+          Datos de referencia · posible demora (no tiempo real garantizado)
+        </span>
       </div>
 
       <div className="table-wrap">

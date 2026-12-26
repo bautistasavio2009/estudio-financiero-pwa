@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BookOpen,
+  Briefcase,
   Building2,
   Landmark,
   Layers,
@@ -47,9 +48,15 @@ const CATEGORIES: Array<{
     icon: Landmark,
   },
   {
+    id: 'cartera',
+    title: 'Cartera Simulada',
+    desc: 'Paper trading ficticio y diversificación.',
+    icon: Briefcase,
+  },
+  {
     id: 'bitacora',
     title: 'Bitácora y Macro',
-    desc: 'Notas macro, reglas de estudio y escenarios.',
+    desc: 'Tesis, calendario clave y escenarios.',
     icon: BookOpen,
   },
 ];

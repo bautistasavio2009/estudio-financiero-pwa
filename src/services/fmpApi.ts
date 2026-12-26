@@ -46,6 +46,7 @@ export async function fetchFmpFundamentals(
     const debtEq = ratios?.debtEquityRatioTTM;
     const divY = ratios?.dividendYielTTM;
     const pe = typeof quote.pe === 'number' ? Number(quote.pe.toFixed(1)) : null;
+    const epsVal = typeof quote.eps === 'number' ? `$${quote.eps.toFixed(2)}` : undefined;
 
     return {
       price: typeof quote.price === 'number' ? quote.price : undefined,
@@ -55,6 +56,7 @@ export async function fetchFmpFundamentals(
       marketCap: typeof quote.marketCap === 'number' ? quote.marketCap : null,
       fundamentals: {
         per: pe,
+        eps: epsVal,
         netMargin: typeof netMargin === 'number' ? `${(netMargin * 100).toFixed(1)}%` : undefined,
         roe: typeof roe === 'number' ? `${(roe * 100).toFixed(1)}%` : undefined,
         debtToEquity: typeof debtEq === 'number' ? `${debtEq.toFixed(2)}x` : undefined,

@@ -1,4 +1,4 @@
-export type AssetCategory = 'usa' | 'cedears' | 'etfs' | 'bonos' | 'bitacora';
+export type AssetCategory = 'usa' | 'cedears' | 'etfs' | 'bonos' | 'cartera' | 'bitacora';
 
 export type DataSourceTag =
   | 'API gratuita (en vivo)'
@@ -34,12 +34,15 @@ export interface CompositionItem {
 
 export interface AssetFundamentals {
   revenue?: string;
+  revenueGrowth?: string;
   netIncome?: string;
   netMargin?: string;
   debtToEquity?: string;
   freeCashFlow?: string;
   per?: number | null;
+  eps?: string; // BPA (Beneficio Por Acción)
   roe?: string;
+  competitiveAdvantage?: string; // Ventaja competitiva / moat educativo
   targetPriceRef?: number | null;
   dividendYield?: string;
   expenseRatio?: string;
@@ -62,7 +65,7 @@ export interface Asset {
   ticker: string;
   underlyingTicker?: string; // e.g., for CEDEAR AAPL -> AAPL
   name: string;
-  category: Exclude<AssetCategory, 'bitacora'>;
+  category: Exclude<AssetCategory, 'bitacora' | 'cartera'>;
   subType?: 'accion' | 'etf' | 'bono' | 'adr' | 'cedear_accion' | 'cedear_etf';
   price: number;
   currency: 'USD' | 'ARS';
@@ -101,8 +104,13 @@ export interface JournalEntry {
   date: string;
   title: string;
   ticker?: string;
-  type: 'nota_estudio' | 'regla' | 'escenario' | 'macro';
+  type: 'nota_estudio' | 'tesis' | 'regla' | 'escenario' | 'macro';
   content: string;
+  // Optional structured thesis fields (study only, never buy/sell signal)
+  whyWatchlist?: string;
+  indicatorsChecked?: string;
+  lessonsLearned?: string;
+  updatedAt?: string;
 }
 
 export interface MacroNoteSection {
@@ -110,6 +118,36 @@ export interface MacroNoteSection {
   label: string;
   content: string;
   updatedAt: string;
+}
+
+export type CalendarEventCategory =
+  | 'balance'
+  | 'dividendos'
+  | 'inflacion'
+  | 'tasas'
+  | 'bono'
+  | 'otro';
+
+export interface MacroCalendarEvent {
+  id: string;
+  date: string; // YYYY-MM-DD
+  title: string;
+  category: CalendarEventCategory;
+  ticker?: string;
+  notes?: string;
+  isExample?: boolean;
+}
+
+export interface SimulatedPosition {
+  id: string;
+  category: Exclude<AssetCategory, 'bitacora' | 'cartera'>;
+  ticker: string;
+  name?: string;
+  quantity: number;
+  entryPrice: number;
+  currency: 'USD' | 'ARS';
+  date: string; // YYYY-MM-DD
+  notes?: string;
 }
 
 export interface ScenarioSimulation {

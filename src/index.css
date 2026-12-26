@@ -1103,6 +1103,136 @@ a:hover {
   }
 }
 
+/* ==================== SEPARATED DETAIL BLOCKS ==================== */
+.detail-block {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.price-context-box {
+  padding: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.moat-card {
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+/* ==================== VISUAL CEDEAR RATIO ==================== */
+.ratio-visual-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ratio-visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ratio-tiles-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ratio-tile {
+  width: 14px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.ratio-tile.highlight {
+  background: var(--accent);
+  border-color: var(--accent-hover);
+}
+
+.ratio-compare-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ratio-compare-card {
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ratio-compare-card.highlight {
+  border-color: hsla(199, 78%, 54%, 0.4);
+  background: hsla(199, 78%, 54%, 0.06);
+}
+
+/* ==================== THESIS & DIVERSIFICATION ==================== */
+.thesis-row {
+  font-size: 12.8px;
+  color: var(--text-secondary);
+  line-height: 1.48;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid var(--accent);
+}
+
+.thesis-label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.div-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1024px) {
+  .div-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .ratio-compare-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 @keyframes spin {
   from {
     transform: rotate(0deg);
