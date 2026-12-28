@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, Search, Star } from 'lucide-react';
+import { ArrowUpDown, Calculator, Search, Star } from 'lucide-react';
 import { getSourceBadgeClass } from '../services/dataProvider';
 import type { Asset, AssetCategory } from '../types/market';
-import { formatCurrency, formatPct } from '../utils/format';
+import { calculateCedearMetrics } from '../utils/cedearMath';
+import {
+  formatCurrency,
+  formatDecimalText,
+  formatNumber,
+  formatPct,
+  formatRatio,
+} from '../utils/format';
 
 interface AssetTableProps {
   category: Exclude<AssetCategory, 'bitacora' | 'cartera'>;
@@ -13,6 +20,7 @@ interface AssetTableProps {
   showFullCatalogDefault: boolean;
   onToggleWatchlist: (ticker: string) => void;
   onSelectAsset: (asset: Asset) => void;
+  onSendToCalculator?: (ticker: string) => void;
 }
 
 type SortKey = 'ticker' | 'name' | 'price' | 'dailyChangePct' | 'ytdPct' | 'per' | 'volume';
@@ -48,6 +56,7 @@ export function AssetTable({
   showFullCatalogDefault,
   onToggleWatchlist,
   onSelectAsset,
+  onSendToCalculator,
 }: AssetTableProps) {
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'curated' | 'all' | 'watchlist'>(
@@ -266,7 +275,12 @@ export function AssetTable({
                     (asset.underlyingTicker || asset.ticker).toUpperCase()
                   );
                   if (underlying) {
-                    estArs = (underlying.price * cclValue) / asset.cedearRatio;
+                    estArs = calculateCedearMetrics({
+                      underlyingUsd: underlying.price,
+                      fxRate: cclValue,
+                      ratio: asset.cedearRatio,
+                      localPriceArs: asset.price,
+                    }).cedearArs;
                   }
                 }
 
@@ -296,6 +310,20 @@ export function AssetTable({
                           <Star size={14} fill={isStarred ? 'currentColor' : 'none'} />
                         </button>
                         <span className="ticker-sym">{asset.ticker}</span>
+                        {category === 'cedears' && onSendToCalculator && (
+                          <button
+                            type="button"
+                            className="row-calc-btn"
+                            title={`Cargar ${asset.ticker} en la calculadora`}
+                            aria-label={`Cargar ${asset.ticker} en la calculadora`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSendToCalculator(asset.ticker);
+                            }}
+                          >
+                            <Calculator size={13} />
+                          </button>
+                        )}
                       </div>
                     </td>
                     <td>
@@ -311,7 +339,7 @@ export function AssetTable({
                     {category === 'cedears' && (
                       <>
                         <td className="num mono" style={{ color: 'var(--text-secondary)' }}>
-                          {asset.cedearRatio ? `${asset.cedearRatio}:1` : '—'}
+                          {asset.cedearRatio ? `${formatRatio(asset.cedearRatio)}:1` : '—'}
                         </td>
                         <td className="num mono" style={{ color: 'var(--text-secondary)' }}>
                           {estArs !== null ? formatCurrency(estArs, 'ARS') : '—'}
@@ -320,12 +348,14 @@ export function AssetTable({
                     )}
                     <td className={`num mono ${ytdCls}`}>{formatPct(asset.ytdPct)}</td>
                     <td className="num mono">
-                      {asset.per !== null && asset.per !== undefined ? asset.per.toFixed(1) : '—'}
+                      {asset.per !== null && asset.per !== undefined
+                        ? formatNumber(asset.per, 1)
+                        : '—'}
                     </td>
                     <td className="num">
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
                         <span className="mono" style={{ fontSize: 12 }}>
-                          {asset.marketCap || '—'}
+                          {asset.marketCap ? formatDecimalText(asset.marketCap) : '—'}
                         </span>
                         <span className={`badge ${getSourceBadgeClass(asset.source)}`}>
                           {asset.source === 'API gratuita (en vivo)' ? 'en vivo' : asset.source}

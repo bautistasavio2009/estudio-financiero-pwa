@@ -200,17 +200,17 @@ export function PortfolioSimulator({
     const alerts: string[] = [];
     if (byAsset[0] && byAsset[0].pct >= 45 && sourceItems.length > 1) {
       alerts.push(
-        `Concentración alta en un solo activo: ${byAsset[0].label} representa ${byAsset[0].pct.toFixed(0)}% del total.`
+        `Concentración alta en un solo activo: ${byAsset[0].label} representa ${formatPct(byAsset[0].pct, 0, false)} del total.`
       );
     }
     if (bySector[0] && bySector[0].pct >= 50 && sourceItems.length > 1) {
       alerts.push(
-        `Varios activos dependen del mismo sector (${bySector[0].label}: ${bySector[0].pct.toFixed(0)}%). Ante un cambio sectorial suelen moverse juntos.`
+        `Varios activos dependen del mismo sector (${bySector[0].label}: ${formatPct(bySector[0].pct, 0, false)}). Ante un cambio sectorial suelen moverse juntos.`
       );
     }
     if (byExposure[0] && byExposure[0].pct >= 70 && sourceItems.length > 1) {
       alerts.push(
-        `Exposición concentrada en un mismo factor cambiario (${byExposure[0].label}: ${byExposure[0].pct.toFixed(0)}%). Evaluá si querés estudiar activos con distinta moneda o fuente de riesgo.`
+        `Exposición concentrada en un mismo factor cambiario (${byExposure[0].label}: ${formatPct(byExposure[0].pct, 0, false)}). Evaluá si querés estudiar activos con distinta moneda o fuente de riesgo.`
       );
     }
 
@@ -451,7 +451,7 @@ export function PortfolioSimulator({
                       <td className="num mono">{formatCurrency(r.currentArs, 'ARS')}</td>
                       <td className="num mono">
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3 }}>
-                          <span>{r.weightPct.toFixed(1)}%</span>
+                          <span>{formatPct(r.weightPct, 1, false)}</span>
                           <div className="composition-bar-bg" style={{ width: 64, height: 5 }}>
                             <div
                               className="composition-bar-fill"
@@ -571,7 +571,7 @@ export function PortfolioSimulator({
                             borderRadius: 8,
                             fontSize: 12,
                           }}
-                          formatter={(val) => [`${Number(val ?? 0).toFixed(1)}%`, 'Participación']}
+                          formatter={(val) => [formatPct(Number(val ?? 0), 1, false), 'Participación']}
                         />
                       </PieChart>
                     </ResponsiveContainer>
@@ -592,7 +592,7 @@ export function PortfolioSimulator({
                             />
                             {entry.label}
                           </span>
-                          <span className="mono">{entry.pct.toFixed(1)}%</span>
+                          <span className="mono">{formatPct(entry.pct, 1, false)}</span>
                         </div>
                       </div>
                     ))}

@@ -11,6 +11,8 @@ import { fetchInflationHistory, fetchRiesgoPais } from './argentinaDatosApi';
 import { fetchData912Panels, type Data912Quote } from './data912Api';
 import { fetchDolarIndicators } from './dolarApi';
 
+import { formatMarketCap } from '../utils/format';
+
 interface LocalMercadoJson {
   updatedAt?: string;
   source?: string;
@@ -19,11 +21,7 @@ interface LocalMercadoJson {
 }
 
 function normalizeMarketCap(raw?: number | null): string | null {
-  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return null;
-  if (raw >= 1e12) return `$${(raw / 1e12).toFixed(2)}T`;
-  if (raw >= 1e9) return `$${(raw / 1e9).toFixed(1)}B`;
-  if (raw >= 1e6) return `$${(raw / 1e6).toFixed(0)}M`;
-  return `$${raw.toLocaleString('es-AR')}`;
+  return formatMarketCap(raw);
 }
 
 async function fetchLocalMercadoJson(): Promise<LocalMercadoJson | null> {

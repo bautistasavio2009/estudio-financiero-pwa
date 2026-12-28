@@ -1,4 +1,5 @@
 import type { AssetFundamentals } from '../types/market';
+import { formatCurrency, formatNumber, formatPct } from '../utils/format';
 
 export interface FmpQuoteSummary {
   price?: number;
@@ -46,7 +47,7 @@ export async function fetchFmpFundamentals(
     const debtEq = ratios?.debtEquityRatioTTM;
     const divY = ratios?.dividendYielTTM;
     const pe = typeof quote.pe === 'number' ? Number(quote.pe.toFixed(1)) : null;
-    const epsVal = typeof quote.eps === 'number' ? `$${quote.eps.toFixed(2)}` : undefined;
+    const epsVal = typeof quote.eps === 'number' ? formatCurrency(quote.eps, 'USD') : undefined;
 
     return {
       price: typeof quote.price === 'number' ? quote.price : undefined,
@@ -57,10 +58,10 @@ export async function fetchFmpFundamentals(
       fundamentals: {
         per: pe,
         eps: epsVal,
-        netMargin: typeof netMargin === 'number' ? `${(netMargin * 100).toFixed(1)}%` : undefined,
-        roe: typeof roe === 'number' ? `${(roe * 100).toFixed(1)}%` : undefined,
-        debtToEquity: typeof debtEq === 'number' ? `${debtEq.toFixed(2)}x` : undefined,
-        dividendYield: typeof divY === 'number' ? `${(divY * 100).toFixed(2)}%` : undefined,
+        netMargin: typeof netMargin === 'number' ? formatPct(netMargin * 100, 1, false) : undefined,
+        roe: typeof roe === 'number' ? formatPct(roe * 100, 1, false) : undefined,
+        debtToEquity: typeof debtEq === 'number' ? `${formatNumber(debtEq, 2)}x` : undefined,
+        dividendYield: typeof divY === 'number' ? formatPct(divY * 100, 2, false) : undefined,
       },
     };
   } finally {

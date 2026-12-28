@@ -35,7 +35,15 @@ import type {
   HistoryPoint,
   ManualAssetOverride,
 } from '../types/market';
-import { formatCurrency, formatPct, formatTimestamp, formatVolume } from '../utils/format';
+import {
+  formatCurrency,
+  formatDecimalText,
+  formatNumber,
+  formatPct,
+  formatRatio,
+  formatTimestamp,
+  formatVolume,
+} from '../utils/format';
 
 interface AssetDetailModalProps {
   asset: Asset;
@@ -288,7 +296,7 @@ export function AssetDetailModal({
               <span className={`badge ${getSourceBadgeClass(asset.source)}`}>{asset.source}</span>
               {asset.sector && <span className="badge badge-json">{asset.sector}</span>}
               {asset.cedearRatio && (
-                <span className="badge badge-fmp">Ratio {asset.cedearRatio}:1</span>
+                <span className="badge badge-fmp">Ratio {formatRatio(asset.cedearRatio)}:1</span>
               )}
             </div>
             <p className="panel-subtitle" style={{ marginTop: 5, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -544,7 +552,7 @@ export function AssetDetailModal({
                       Contexto reciente: <strong style={{ color: 'var(--text-primary)' }}>{priceContext.trendLabel}</strong>
                     </span>
                     <span className="mono" style={{ color: 'var(--text-muted)' }}>
-                      Posición en rango: {priceContext.rangePct.toFixed(0)}%
+                      Posición en rango: {formatPct(priceContext.rangePct, 0, false)}
                     </span>
                   </div>
                   <div className="composition-bar-bg">
@@ -597,43 +605,43 @@ export function AssetDetailModal({
                     <div className="stat-label">Ratio PER</div>
                     <div className="stat-val">
                       {mergedFundamentals.per != null
-                        ? mergedFundamentals.per.toFixed(1)
+                        ? formatNumber(mergedFundamentals.per, 1)
                         : asset.per != null
-                        ? asset.per.toFixed(1)
+                        ? formatNumber(asset.per, 1)
                         : '—'}
                     </div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">BPA (EPS)</div>
-                    <div className="stat-val">{mergedFundamentals.eps || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.eps)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">Crecimiento ingresos</div>
-                    <div className="stat-val">{mergedFundamentals.revenueGrowth || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.revenueGrowth)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">Ingresos</div>
-                    <div className="stat-val">{mergedFundamentals.revenue || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.revenue)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">Ganancias</div>
-                    <div className="stat-val">{mergedFundamentals.netIncome || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.netIncome)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">Margen neto</div>
-                    <div className="stat-val">{mergedFundamentals.netMargin || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.netMargin)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">Deuda / Patrimonio</div>
-                    <div className="stat-val">{mergedFundamentals.debtToEquity || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.debtToEquity)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">Flujo de caja libre</div>
-                    <div className="stat-val">{mergedFundamentals.freeCashFlow || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.freeCashFlow)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">ROE</div>
-                    <div className="stat-val">{mergedFundamentals.roe || '—'}</div>
+                    <div className="stat-val">{formatDecimalText(mergedFundamentals.roe)}</div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-label">Precio objetivo ref.</div>
@@ -646,13 +654,13 @@ export function AssetDetailModal({
                   {mergedFundamentals.expenseRatio && (
                     <div className="stat-card">
                       <div className="stat-label">Gasto anual (ETF)</div>
-                      <div className="stat-val">{mergedFundamentals.expenseRatio}</div>
+                      <div className="stat-val">{formatDecimalText(mergedFundamentals.expenseRatio)}</div>
                     </div>
                   )}
                   {mergedFundamentals.dividendYield && (
                     <div className="stat-card">
                       <div className="stat-label">Dividendo ref.</div>
-                      <div className="stat-val">{mergedFundamentals.dividendYield}</div>
+                      <div className="stat-val">{formatDecimalText(mergedFundamentals.dividendYield)}</div>
                     </div>
                   )}
                   {mergedFundamentals.maturity && (
@@ -695,7 +703,7 @@ export function AssetDetailModal({
                           <div className="composition-label-row">
                             <span>{item.label}</span>
                             <span className="mono" style={{ color: 'var(--text-secondary)' }}>
-                              {item.weight}%
+                              {formatPct(item.weight, item.weight % 1 === 0 ? 0 : 1, false)}
                             </span>
                           </div>
                           <div className="composition-bar-bg">
@@ -721,7 +729,7 @@ export function AssetDetailModal({
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                         {asset.topHoldings.map((h) => (
                           <span key={h.label} className="badge badge-json mono">
-                            {h.label} · {h.weight}%
+                            {h.label} · {formatPct(h.weight, h.weight % 1 === 0 ? 0 : 1, false)}
                           </span>
                         ))}
                       </div>

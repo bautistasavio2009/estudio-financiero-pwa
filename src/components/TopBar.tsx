@@ -1,7 +1,7 @@
 import { Activity, Pause, Play, RefreshCw, Settings } from 'lucide-react';
 import { getSourceBadgeClass } from '../services/dataProvider';
 import type { IndicatorValue } from '../types/market';
-import { formatNumber, formatTimestamp } from '../utils/format';
+import { formatNumber, formatTimeOnly, formatTimestamp } from '../utils/format';
 
 interface TopBarProps {
   indicators: Record<string, IndicatorValue>;
@@ -70,7 +70,7 @@ export function TopBar({
           {rp && (
             <div className="indicator-pill" title={rp.note || `Fuente: ${rp.source}`}>
               <span className="indicator-label">Riesgo País</span>
-              <span className="indicator-value">{Math.round(rp.value)} pts</span>
+              <span className="indicator-value">{formatNumber(Math.round(rp.value), 0)} pts</span>
               <span className="indicator-meta">{rp.source === 'API gratuita (en vivo)' ? 'vivo' : 'ref'}</span>
             </div>
           )}
@@ -109,6 +109,10 @@ export function TopBar({
             <RefreshCw size={14} className={loading ? 'spin' : undefined} />
             <span>{loading ? 'Actualizando' : 'Actualizar'}</span>
           </button>
+
+          <span id="topbar-updated-time" className="refresh-updated-label mono" title={`Última actualización: ${formatTimestamp(updatedAt)}`}>
+            Actualizado {formatTimeOnly(updatedAt)}
+          </span>
 
           <button
             id="btn-open-settings"

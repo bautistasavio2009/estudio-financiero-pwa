@@ -27,7 +27,7 @@ import type {
   MacroNoteSection,
   ScenarioSimulation,
 } from '../types/market';
-import { formatCurrency, formatNumber, formatTimestamp } from '../utils/format';
+import { formatCurrency, formatNumber, formatPct, formatTimestamp } from '../utils/format';
 
 interface MacroAndJournalProps {
   indicators: Record<string, IndicatorValue>;
@@ -646,7 +646,7 @@ export function MacroAndJournal({
                         borderRadius: 8,
                         fontSize: 12,
                       }}
-                      formatter={(val) => [`${Number(val ?? 0).toFixed(1)}%`, 'IPC mensual']}
+                      formatter={(val) => [formatPct(Number(val ?? 0), 1, false), 'IPC mensual']}
                     />
                     <Bar dataKey="valor" fill="#30b0e8" radius={[4, 4, 0, 0]} />
                   </BarChart>
@@ -756,7 +756,9 @@ export function MacroAndJournal({
                   <div className="journal-item-head">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <strong>{sc.name}</strong>
-                      <span className="badge badge-fmp mono">{sc.ticker} · {sc.cedearRatio}:1 · {sc.quantity} cert.</span>
+                      <span className="badge badge-fmp mono">
+                        {sc.ticker} · {formatNumber(sc.cedearRatio, sc.cedearRatio % 1 === 0 ? 0 : 2)}:1 · {formatNumber(sc.quantity, sc.quantity % 1 === 0 ? 0 : 2)} cert.
+                      </span>
                     </div>
                     <button
                       type="button"

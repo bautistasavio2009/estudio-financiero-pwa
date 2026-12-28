@@ -60,6 +60,9 @@ export function App() {
 
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [calcTicker, setCalcTicker] = useState('AAPL');
+  const [calcPulse, setCalcPulse] = useState(0);
+  const calcSectionRef = useRef<HTMLElement>(null);
 
   const [assetNotes, setAssetNotes] = useState<Record<string, string>>(() => loadAssetNotes());
   const [journal, setJournal] = useState<JournalEntry[]>(() => loadJournal());
@@ -120,12 +123,21 @@ export function App() {
     };
   }, [snapshot.assets]);
 
+  // Single unified lookup map shared by both CedearCalculator and AssetTable
   const usaLookup = useMemo(() => {
     const map = new Map<string, Asset>();
-    for (const a of byCategory.usa) map.set(a.ticker.toUpperCase(), a);
     for (const a of byCategory.etfs) map.set(a.ticker.toUpperCase(), a);
+    for (const a of byCategory.usa) map.set(a.ticker.toUpperCase(), a);
     return map;
   }, [byCategory.usa, byCategory.etfs]);
+
+  const handleSendToCalculator = useCallback((ticker: string) => {
+    setCalcTicker(ticker.toUpperCase());
+    setCalcPulse((p) => p + 1);
+    window.setTimeout(() => {
+      calcSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  }, []);
 
   const counts: Record<AssetCategory, number> = {
     usa: byCategory.usa.length,
@@ -313,11 +325,15 @@ export function App() {
             <>
               {activeCategory === 'cedears' && (
                 <CedearCalculator
+                  ref={calcSectionRef}
+                  selectedTicker={calcTicker}
+                  onSelectTicker={setCalcTicker}
+                  selectionPulse={calcPulse}
                   cclValue={cclValue}
                   mepValue={mepValue}
                   updatedAt={snapshot.updatedAt}
                   cedears={byCategory.cedears}
-                  usaAssets={[...byCategory.usa, ...byCategory.etfs]}
+                  usaLookup={usaLookup}
                   customRatios={settings.customCedearRatios}
                   onUpdateRatio={handleUpdateRatio}
                   onResetRatios={handleResetRatios}
@@ -334,6 +350,9 @@ export function App() {
                 showFullCatalogDefault={settings.showFullCatalogByDefault}
                 onToggleWatchlist={handleToggleWatchlist}
                 onSelectAsset={setSelectedAsset}
+                onSendToCalculator={
+                  activeCategory === 'cedears' ? handleSendToCalculator : undefined
+                }
               />
             </>
           )}

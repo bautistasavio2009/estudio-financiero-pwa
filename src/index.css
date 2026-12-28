@@ -94,7 +94,7 @@ a:hover {
   background: hsla(222, 24%, 8%, 0.94);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
-  padding: max(10px, env(safe-area-inset-top)) 20px 10px;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
 }
 
 .topbar-inner {
@@ -104,7 +104,7 @@ a:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
+  gap: 8px 12px;
 }
 
 .brand {
@@ -145,7 +145,7 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex: 1;
   justify-content: center;
 }
@@ -153,8 +153,8 @@ a:hover {
 .indicator-pill {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 5px 9px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -1231,6 +1231,40 @@ a:hover {
   .ratio-compare-row {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==================== QUICK ACTION & TIMESTAMP ==================== */
+.refresh-updated-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.row-calc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.row-calc-btn:hover {
+  background: var(--accent-soft);
+  border-color: hsla(199, 78%, 54%, 0.45);
+  color: var(--accent-hover);
+}
+
+.panel-highlight {
+  border-color: var(--accent);
+  transition: border-color 0.3s ease;
 }
 
 @keyframes spin {
