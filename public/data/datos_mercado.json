@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T01:30:39.237280+00:00",
+  "updatedAt": "2027-01-01T20:40:04.661519+00:00",
   "source": "Actualizado por scripts/actualizar_datos.py (DolarApi, ArgentinaDatos y yfinance)",
   "indicators": {
     "oficial": {
@@ -12,24 +12,24 @@
       "buy": 1695,
       "value": 1715,
       "unit": "ARS",
-      "updatedAt": "2027-01-01T01:21:00.000Z"
+      "updatedAt": "2027-01-01T20:02:00.000Z"
     },
     "mep": {
       "buy": 1641.4,
       "value": 1667.5,
       "unit": "ARS",
-      "updatedAt": "2027-01-01T01:21:00.000Z"
+      "updatedAt": "2027-01-01T20:02:00.000Z"
     },
     "ccl": {
       "buy": 1742.2,
       "value": 1750.6,
       "unit": "ARS",
-      "updatedAt": "2027-01-01T01:21:00.000Z"
+      "updatedAt": "2027-01-01T20:02:00.000Z"
     },
     "riesgoPais": {
       "value": 801.0,
       "unit": "pts",
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-31"
     }
   },
   "assets": []
