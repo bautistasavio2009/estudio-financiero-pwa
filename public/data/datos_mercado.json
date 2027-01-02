@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T20:40:04.661519+00:00",
+  "updatedAt": "2027-01-02T01:49:31.959927+00:00",
   "source": "Actualizado por scripts/actualizar_datos.py (DolarApi, ArgentinaDatos y yfinance)",
   "indicators": {
     "oficial": {
@@ -12,19 +12,19 @@
       "buy": 1695,
       "value": 1715,
       "unit": "ARS",
-      "updatedAt": "2027-01-01T20:02:00.000Z"
+      "updatedAt": "2027-01-02T01:07:00.000Z"
     },
     "mep": {
       "buy": 1641.4,
       "value": 1667.5,
       "unit": "ARS",
-      "updatedAt": "2027-01-01T20:02:00.000Z"
+      "updatedAt": "2027-01-02T01:07:00.000Z"
     },
     "ccl": {
       "buy": 1742.2,
       "value": 1750.6,
       "unit": "ARS",
-      "updatedAt": "2027-01-01T20:02:00.000Z"
+      "updatedAt": "2027-01-02T01:07:00.000Z"
     },
     "riesgoPais": {
       "value": 801.0,
@@ -32,5 +32,138 @@
       "updatedAt": "2026-12-31"
     }
   },
-  "assets": []
+  "assets": [
+    {
+      "category": "usa",
+      "ticker": "AAPL",
+      "price": 337.33,
+      "dailyChangePct": -0.78,
+      "ytdPct": 24.91,
+      "per": 37.6,
+      "marketCap": "$4.90T",
+      "marketCapRaw": 4902140510208.0,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "usa",
+      "ticker": "MSFT",
+      "price": 457.31,
+      "dailyChangePct": -1.05,
+      "ytdPct": -2.5,
+      "per": 23.9,
+      "marketCap": "$3.40T",
+      "marketCapRaw": 3396072898560.0,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "usa",
+      "ticker": "NVDA",
+      "price": 134.85,
+      "dailyChangePct": -1.33,
+      "ytdPct": -28.31,
+      "per": 14.5,
+      "marketCap": "$3.24T",
+      "marketCapRaw": 3236400201728.0,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "usa",
+      "ticker": "MELI",
+      "price": 1478.85,
+      "dailyChangePct": 0.94,
+      "ytdPct": -25.07,
+      "per": 39.0,
+      "marketCap": "$75.0B",
+      "marketCapRaw": 74972962816.0,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "usa",
+      "ticker": "KO",
+      "price": 93.24,
+      "dailyChangePct": -0.92,
+      "ytdPct": 38.28,
+      "per": 27.3,
+      "marketCap": "$401.1B",
+      "marketCapRaw": 401109352448.0,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "usa",
+      "ticker": "GOOGL",
+      "price": 281.25,
+      "dailyChangePct": -0.28,
+      "ytdPct": -10.51,
+      "per": 14.7,
+      "marketCap": "$3.46T",
+      "marketCapRaw": 3457687486464.0,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "usa",
+      "ticker": "AMZN",
+      "price": 270.02,
+      "dailyChangePct": -0.67,
+      "ytdPct": 19.21,
+      "per": 21.8,
+      "marketCap": "$2.92T",
+      "marketCapRaw": 2919763279872.0,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "etfs",
+      "ticker": "SPY",
+      "price": 723.41,
+      "dailyChangePct": -0.85,
+      "ytdPct": 7.07,
+      "per": 21.9,
+      "marketCap": null,
+      "marketCapRaw": null,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "etfs",
+      "ticker": "QQQ",
+      "price": 662.52,
+      "dailyChangePct": -1.06,
+      "ytdPct": 8.61,
+      "per": 24.9,
+      "marketCap": null,
+      "marketCapRaw": null,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "etfs",
+      "ticker": "VOO",
+      "price": 665.01,
+      "dailyChangePct": -0.87,
+      "ytdPct": 7.09,
+      "per": 21.9,
+      "marketCap": null,
+      "marketCapRaw": null,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "etfs",
+      "ticker": "GLD",
+      "price": 326.88,
+      "dailyChangePct": 1.44,
+      "ytdPct": -17.93,
+      "per": null,
+      "marketCap": null,
+      "marketCapRaw": null,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    },
+    {
+      "category": "etfs",
+      "ticker": "EWZ",
+      "price": 29.91,
+      "dailyChangePct": -0.23,
+      "ytdPct": -3.08,
+      "per": 0.2,
+      "marketCap": null,
+      "marketCapRaw": null,
+      "updatedAt": "2027-01-02T01:49:31.959927+00:00"
+    }
+  ]
 }
